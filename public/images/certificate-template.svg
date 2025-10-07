@@ -1,0 +1,21 @@
+<!-- Certificate Template Placeholder -->
+<!-- You should replace this with the actual certificate template image you showed -->
+<svg width="1280" height="905" viewBox="0 0 1280 905" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1280" height="905" fill="#f8f9fa"/>
+  <text x="640" y="200" text-anchor="middle" fill="#1e3a8a" font-size="48" font-weight="bold">CERTIFICATE</text>
+  <text x="640" y="250" text-anchor="middle" fill="#8b5a2b" font-size="24">OF APPRECIATION</text>
+  <text x="640" y="350" text-anchor="middle" fill="#1e3a8a" font-size="32">THIS CERTIFICATE WAS AWARDED TO</text>
+  
+  <!-- This is where the participant name will be placed -->
+  <rect x="340" y="380" width="600" height="80" fill="none" stroke="#ddd" stroke-dasharray="5,5"/>
+  <text x="640" y="430" text-anchor="middle" fill="#888" font-size="24">[PARTICIPANT NAME WILL BE PLACED HERE]</text>
+  
+  <text x="640" y="500" text-anchor="middle" fill="#1e3a8a" font-size="24">FOR ACTIVE WORK AT THE</text>
+  <text x="640" y="530" text-anchor="middle" fill="#1e3a8a" font-size="24">INTERNATIONAL SCIENTIFIC AND PRACTICAL CONFERENCE</text>
+  <text x="640" y="580" text-anchor="middle" fill="#1e3a8a" font-size="28" font-weight="bold">"FOREIGN EXPERIENCES IN THE ORGANIZATION OF HIGHER EDUCATION:</text>
+  <text x="640" y="610" text-anchor="middle" fill="#1e3a8a" font-size="28" font-weight="bold">TRANSFORMATION AND INNOVATIONS"</text>
+  <text x="640" y="660" text-anchor="middle" fill="#8b5a2b" font-size="20">28&29 MARCH 2025</text>
+  
+  <text x="200" y="800" text-anchor="middle" fill="#1e3a8a" font-size="16">UZBEKISTAN, TASHKENT</text>
+  <text x="640" y="850" text-anchor="middle" fill="#8b5a2b" font-size="18">RENAISSANCE EDUCATIONAL UNIVERSITY</text>
+</svg>

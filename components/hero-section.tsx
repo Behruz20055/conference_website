@@ -77,10 +77,10 @@ export function HeroSection() {
       <div className="container mx-auto px-4 relative z-10">
         <div className="max-w-4xl text-white">
           <h1 className="text-4xl md:text-6xl font-bold mb-6 text-balance animate-fade-in-up">
-            Ilmiy konferensiyalar va tadqiqotlar markazi
+            2025-yilda o'tkaziladigan <br /> Ilmiy konferensiyalar
           </h1>
           <p className="text-xl md:text-2xl mb-8 text-white/90 text-balance animate-fade-in-up animation-delay-200">
-            Renessans Ta'lim Universitetida xalqaro va respublika miqyosidagi ilmiy konferensiyalarda qatnashing va
+            Renessans ta'lim universitetida xalqaro va respublika miqyosidagi ilmiy konferensiyalarda qatnashing va
             bilimlaringizni ulashing
           </p>
 

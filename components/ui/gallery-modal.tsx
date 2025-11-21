@@ -69,6 +69,38 @@ export function GalleryModal({ isOpen, onClose, title, images = [], videos = [] 
     return videoExtensions.some(ext => filename.toLowerCase().endsWith(ext))
   }
 
+  const handleDownload = (material: ConferenceMaterial) => {
+    try {
+      // Use the download_link property which properly handles file URLs
+      let downloadUrl = material.download_link || material.download_url || material.file
+      
+      if (!downloadUrl) {
+        console.error('No download URL available for material:', material)
+        return
+      }
+      
+      // Fix URL if it incorrectly includes /api/ prefix
+      if (downloadUrl.startsWith('/api/media/')) {
+        downloadUrl = downloadUrl.replace('/api/media/', '/media/')
+      }
+      
+      // For absolute URLs, open in new tab
+      if (downloadUrl.startsWith('http')) {
+        window.open(downloadUrl, '_blank')
+        return
+      }
+      
+      // For relative URLs, construct the full URL without the /api prefix
+      const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8000'
+      // Remove /api from the end if present
+      const cleanBaseUrl = baseUrl.replace(/\/api$/, '')
+      const fullUrl = `${cleanBaseUrl}${downloadUrl}`
+      window.open(fullUrl, '_blank')
+    } catch (error) {
+      console.error('Download failed:', error)
+    }
+  }
+
   if (totalItems === 0) return null
 
   return (
@@ -118,7 +150,7 @@ export function GalleryModal({ isOpen, onClose, title, images = [], videos = [] 
               <div className="relative w-full h-full">
                 {isVideoFile(currentItem.data.file) ? (
                   <video
-                    src={currentItem.data.file}
+                    src={currentItem.data.download_link || currentItem.data.download_url || currentItem.data.file}
                     controls
                     className="w-full h-full object-contain"
                     onPlay={() => setIsVideoPlaying(true)}
@@ -135,7 +167,7 @@ export function GalleryModal({ isOpen, onClose, title, images = [], videos = [] 
                     </p>
                     <Button 
                       className="gap-2"
-                      onClick={() => window.open(currentItem.data.file, '_blank')}
+                      onClick={() => handleDownload(currentItem.data)}
                     >
                       <Download className="h-4 w-4" />
                       Download Video

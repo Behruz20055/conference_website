@@ -1,5 +1,6 @@
 from django.views.decorators.http import require_http_methods
 from django.views.decorators.csrf import csrf_exempt
+from django.utils.decorators import method_decorator
 from django.views import View
 from rest_framework import viewsets, status, filters
 from rest_framework.decorators import action, api_view
@@ -259,7 +260,7 @@ class CollectionViewSet(viewsets.ReadOnlyModelViewSet):
         })
 
 
-class ArticleViewSet(viewsets.ReadOnlyModelViewSet):
+class ArticleViewSet(viewsets.ModelViewSet):
     """ViewSet for articles"""
     queryset = Article.objects.select_related('collection__conference')
     serializer_class = ArticleSerializer
@@ -268,6 +269,12 @@ class ArticleViewSet(viewsets.ReadOnlyModelViewSet):
     search_fields = ['title', 'title_uz', 'authors', 'authors_uz']
     ordering_fields = ['created_at', 'order']
     ordering = ['collection', 'order']
+    permission_classes = []  # Allow any permissions for article creation
+    authentication_classes = []  # No authentication required
+    
+    @method_decorator(csrf_exempt)
+    def dispatch(self, *args, **kwargs):
+        return super().dispatch(*args, **kwargs)
 
 
 def calculate_text_position(name, base_x=2055, multiplier=50):

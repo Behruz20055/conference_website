@@ -23,7 +23,7 @@ function Header() {
               className="rounded-full"
             />
             <div className="hidden md:block">
-              <h1 className="text-lg font-bold text-primary">Renessans Ta'lim Universiteti</h1>
+              <h1 className="text-lg font-bold text-primary">RENESSANS TA'LIM UNIVERSITETI</h1>
               <p className="text-xs text-muted-foreground">Konferensiyalar markazi</p>
             </div>
           </Link>

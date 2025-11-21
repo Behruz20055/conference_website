@@ -247,7 +247,7 @@ class ConferenceImage(models.Model):
     ]
     
     conference = models.ForeignKey(Conference, on_delete=models.CASCADE, related_name='images')
-    image = models.ImageField(upload_to='conference_images/')
+    image = models.ImageField(upload_to='conference_images/', null=True, blank=True)
     title = models.CharField(max_length=200, blank=True)
     title_uz = models.CharField(max_length=200, blank=True, help_text="Title in Uzbek")
     description = models.TextField(blank=True)
@@ -441,7 +441,7 @@ class Collection(models.Model):
 
 class Article(models.Model):
     """Individual articles within collections"""
-    collection = models.ForeignKey(Collection, on_delete=models.CASCADE, related_name='articles')
+    collection = models.ForeignKey(Collection, on_delete=models.CASCADE, related_name='articles', null=True, blank=True)
     title = models.CharField(max_length=400, help_text="Article title")
     title_uz = models.CharField(max_length=400, blank=True, help_text="Article title in Uzbek")
     authors = models.CharField(max_length=500, help_text="Article authors (comma-separated)")
@@ -455,6 +455,12 @@ class Article(models.Model):
     file = models.FileField(upload_to='articles/', blank=True, help_text="Individual article PDF")
     order = models.PositiveIntegerField(default=0, help_text="Order in collection")
     created_at = models.DateTimeField(auto_now_add=True)
+    # User information for articles submitted through registration
+    user_first_name = models.CharField(max_length=100, blank=True, help_text="First name of the user who submitted the article")
+    user_last_name = models.CharField(max_length=100, blank=True, help_text="Last name of the user who submitted the article")
+    user_email = models.EmailField(blank=True, help_text="Email of the user who submitted the article")
+    user_phone = models.CharField(max_length=20, blank=True, help_text="Phone of the user who submitted the article")
+    conference = models.ForeignKey(Conference, on_delete=models.CASCADE, related_name='articles', null=True, blank=True, help_text="Conference associated with this article")
     
     class Meta:
         verbose_name = "Article"

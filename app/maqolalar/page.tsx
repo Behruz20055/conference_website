@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
-import { BookOpen, Download, Search, FileText, ExternalLink, Calendar, Hash } from "lucide-react"
+import { BookOpen, Download, Search, FileText, ExternalLink, Calendar, Hash, Upload } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
 
@@ -211,6 +211,21 @@ export default function MaqolalarPage() {
                   <div>
                     <h4 className="font-semibold text-foreground mb-2">Yuklab olish</h4>
                     <p>Barcha to'plamlar bepul yuklab olinadi va ilmiy maqsadlarda foydalanish uchun ochiqdir.</p>
+                  </div>
+                </div>
+                
+                {/* Submission Button */}
+                <div className="mt-6 pt-6 border-t border-border">
+                  <div className="text-center">
+                    <p className="text-muted-foreground mb-4">
+                      Ilmiy maqolangizni konferensiya to'plamlariga yuborishni istaysizmi?
+                    </p>
+                    <a href="/maqolalar/yuborish">
+                      <Button size="lg">
+                        <Upload className="w-4 h-4 mr-2" />
+                        Maqola Yuborish
+                      </Button>
+                    </a>
                   </div>
                 </div>
               </CardContent>

@@ -77,7 +77,7 @@ export default function MaterialsPage() {
     : materials.filter(material => material.material_type === selectedType)
 
   const handleCertificateClick = () => {
-    router.push('/sertifikat')
+    router.push(`/sertifikat?conference=${conferenceSlug}`)
   }
 
   const formatFileSize = (bytes: number) => {
@@ -89,27 +89,69 @@ export default function MaterialsPage() {
   }
 
   const handleDownload = async (material: ConferenceMaterial) => {
-    // Special handling for certificate type - redirect to certificate page
+    // Special handling for certificate type - redirect to certificate page with conference filter
     if (material.material_type === 'certificate_info') {
-      window.location.href = '/sertifikat'
+      window.location.href = `/sertifikat?conference=${conferenceSlug}`
       return
     }
 
     try {
-      const response = await fetch(material.file)
-      if (response.ok) {
-        const blob = await response.blob()
-        const url = window.URL.createObjectURL(blob)
-        const link = document.createElement('a')
-        link.href = url
-        link.download = material.title
-        document.body.appendChild(link)
-        link.click()
-        document.body.removeChild(link)
-        window.URL.revokeObjectURL(url)
+      // Use the download_link property which properly handles file URLs
+      let downloadUrl = material.download_link || material.download_url || material.file
+      
+      if (!downloadUrl) {
+        console.error('No download URL available for material:', material)
+        return
       }
+      
+      // Fix URL if it incorrectly includes /api/ prefix
+      if (downloadUrl.startsWith('/api/media/')) {
+        downloadUrl = downloadUrl.replace('/api/media/', '/media/')
+      }
+      
+      // For absolute URLs, open in new tab
+      if (downloadUrl.startsWith('http')) {
+        window.open(downloadUrl, '_blank')
+        return
+      }
+      
+      // For relative URLs, construct the full URL without the /api prefix
+      const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8000'
+      // Remove /api from the end if present
+      const cleanBaseUrl = baseUrl.replace(/\/api$/, '')
+      const fullUrl = `${cleanBaseUrl}${downloadUrl}`
+      
+      // Create a direct link to the file instead of fetching it
+      // This approach works better in production environments
+      const link = document.createElement('a')
+      link.href = fullUrl
+      link.target = '_blank'
+      link.download = material.title || 'download'
+      document.body.appendChild(link)
+      link.click()
+      document.body.removeChild(link)
     } catch (error) {
       console.error('Download failed:', error)
+      // Fallback: try to open in new tab using the download_link
+      let downloadUrl = material.download_link || material.download_url || material.file
+      if (downloadUrl) {
+        // Fix URL if it incorrectly includes /api/ prefix
+        if (downloadUrl.startsWith('/api/media/')) {
+          downloadUrl = downloadUrl.replace('/api/media/', '/media/')
+        }
+        
+        // For absolute URLs, open directly
+        if (downloadUrl.startsWith('http')) {
+          window.open(downloadUrl, '_blank')
+        } else {
+          // For relative URLs, construct the full URL without the /api prefix
+          const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8000'
+          // Remove /api from the end if present
+          const cleanBaseUrl = baseUrl.replace(/\/api$/, '')
+          const fullUrl = `${cleanBaseUrl}${downloadUrl}`
+          window.open(fullUrl, '_blank')
+        }
+      }
     }
   }
 

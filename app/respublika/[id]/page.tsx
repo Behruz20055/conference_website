@@ -331,9 +331,17 @@ export default function ConferenceDetailPage({ params }: { params: { id: string 
                       </p>
                     </div>
                     <Separator />
-                    <Button className="w-full" disabled={!conference.is_registration_open}>
-                      {conference.is_registration_open ? "Ro'yxatdan o'tish" : "Ro'yxatga olish yopiq"}
-                    </Button>
+                    {conference.is_registration_open ? (
+                      <Button className="w-full" asChild>
+                        <a href={`/royxatdan-otish?conference=${conference.slug}`}>
+                          Ro'yxatdan o'tish
+                        </a>
+                      </Button>
+                    ) : (
+                      <Button className="w-full" disabled>
+                        Ro'yxatga olish yopiq
+                      </Button>
+                    )}
                   </CardContent>
                 </Card>
 

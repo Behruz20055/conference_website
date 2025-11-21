@@ -18,7 +18,7 @@ function Footer() {
                 className="rounded-full"
               />
               <div>
-                <h3 className="font-bold">Renessans Ta'lim Universiteti</h3>
+                <h3 className="font-bold">RENESSANS TA'LIM UNIVERSITETI</h3>
                 <p className="text-sm text-primary-foreground/80">Konferensiyalar markazi</p>
               </div>
             </div>
@@ -99,7 +99,7 @@ function Footer() {
         </div>
 
         <div className="border-t border-primary-foreground/20 mt-8 pt-8 text-center text-primary-foreground/80">
-          <p>&copy; 2025 Renessans Ta'lim Universiteti. Barcha huquqlar himoyalangan.</p>
+          <p>&copy; 2025 RENESSANS TA'LIM UNIVERSITETI. Barcha huquqlar himoyalangan.</p>
         </div>
       </div>
     </footer>

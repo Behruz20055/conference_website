@@ -17,14 +17,15 @@ function ConferenceHeader({ activeSection, onSectionClick, conferenceSlug }: Con
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [conferenceType, setConferenceType] = useState<string | null>(null)
 
-  // Use the provided conferenceSlug or default to a specific conference
-  const effectiveSlug = conferenceSlug || 'ijtimoiy-bilimlar-va-texnik-muhandislik-turk-dunyosi'
-
   // Fetch conference type to determine correct routing
   useEffect(() => {
     const fetchConferenceType = async () => {
+      if (!conferenceSlug) {
+        return
+      }
+      
       try {
-        const conference = await conferenceApi.getConference(effectiveSlug)
+        const conference = await conferenceApi.getConference(conferenceSlug)
         setConferenceType(conference.conference_type.name)
       } catch (error) {
         console.error('Error fetching conference:', error)
@@ -34,22 +35,22 @@ function ConferenceHeader({ activeSection, onSectionClick, conferenceSlug }: Con
     }
 
     fetchConferenceType()
-  }, [effectiveSlug])
+  }, [conferenceSlug])
 
   // Determine the about page URL based on conference type
   const getAboutUrl = () => {
-    if (!conferenceType) return '/'
+    if (!conferenceType || !conferenceSlug) return '/'
     
     return conferenceType === 'international' 
-      ? `/xalqaro/${effectiveSlug}`
-      : `/respublika/${effectiveSlug}`
+      ? `/xalqaro/${conferenceSlug}`
+      : `/respublika/${conferenceSlug}`
   }
 
   const navigationItems = [
     { id: 'about', label: 'Konferensiya haqida', href: getAboutUrl() },
-    { id: 'venues', label: 'Tashrif manzillari', href: `/conference/${effectiveSlug}/venues` },
-    { id: 'materials', label: 'Konferensiya materiallari', href: `/conference/${effectiveSlug}/materials` },
-    { id: 'register', label: "Ro'yxatdan o'tish", href: '/royxatdan-otish' }
+    { id: 'venues', label: 'Tashrif manzillari', href: conferenceSlug ? `/conference/${conferenceSlug}/venues` : '/' },
+    { id: 'materials', label: 'Konferensiya materiallari', href: conferenceSlug ? `/conference/${conferenceSlug}/materials` : '/' },
+    { id: 'register', label: "Ro'yxatdan o'tish", href: conferenceSlug ? `/royxatdan-otish?conference=${conferenceSlug}` : '/royxatdan-otish' }
   ]
 
   const handleSectionClick = (item: any) => {
@@ -77,7 +78,7 @@ function ConferenceHeader({ activeSection, onSectionClick, conferenceSlug }: Con
               className="rounded-full"
             />
             <div className="hidden md:block">
-              <h1 className="text-sm font-bold text-primary">Renessans Ta'lim Universiteti</h1>
+              <h1 className="text-sm font-bold text-primary">RENESSANS TA'LIM UNIVERSITETI</h1>
               <p className="text-xs text-muted-foreground">Konferensiyalar markazi</p>
             </div>
           </Link>

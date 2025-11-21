@@ -3,13 +3,13 @@
 import { useState, useEffect } from "react"
 import { ConferenceHeader } from "@/components/conference-header"
 import { Footer } from "@/components/footer"
-import { certificateApi } from "@/lib/api"
+import { certificateApi, conferenceApi, Conference } from "@/lib/api"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Award, Search, Download, User, Calendar } from "lucide-react"
+import { Award, Search, Download, User, Calendar, Check } from "lucide-react"
+import { Command, CommandGroup, CommandInput, CommandItem } from "@/components/ui/command"
+import { cn } from "@/lib/utils"
 
 interface CertificateData {
   id: number
@@ -23,26 +23,52 @@ interface CertificateData {
 export default function SertifikatPage() {
   const [certificates, setCertificates] = useState<CertificateData[]>([])
   const [selectedCertificate, setSelectedCertificate] = useState("")
-  const [participantName, setParticipantName] = useState("")
   const [loading, setLoading] = useState(false)
   const [certificateData, setCertificateData] = useState<CertificateData | null>(null)
+  const [conferenceSlug, setConferenceSlug] = useState<string | null>(null)
+  const [conference, setConference] = useState<Conference | null>(null)
+  const [open, setOpen] = useState(false)
+  const [searchValue, setSearchValue] = useState("")
+
+  // Load conference from URL parameter
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    const slug = params.get("conference")
+
+    if (slug) {
+      setConferenceSlug(slug)
+      // Fetch conference details
+      conferenceApi.getConference(slug).then(conf => {
+        setConference(conf)
+      }).catch(error => {
+        console.error('Error fetching conference:', error)
+      })
+    }
+  }, [])
 
   const handleCertificateSelect = (certificateId: string) => {
     setSelectedCertificate(certificateId)
     const selected = certificates.find(cert => cert.value.toString() === certificateId)
     setCertificateData(selected || null)
+    setOpen(false)
+    // Keep the search value to show selected name
+    if (selected) {
+      setSearchValue(selected.label)
+    }
   }
 
-  const handleSearch = async () => {
-    if (!participantName.trim()) {
-      alert("Iltimos, ishtirokchi ismini kiriting")
+  const handleSearch = async (searchTerm: string) => {
+    if (!searchTerm.trim() || searchTerm.length < 2) {
+      setCertificates([])
       return
     }
 
     setLoading(true)
     try {
-      const response = await certificateApi.searchParticipant(participantName)
-      
+      // Pass conference ID if filtering by conference
+      const conferenceId = conference?.id
+      const response = await certificateApi.searchParticipant(searchTerm, conferenceId)
+
       if (response.length > 0) {
         const searchResults = response.map((cert: any) => ({
           id: cert.id,
@@ -54,20 +80,32 @@ export default function SertifikatPage() {
         }))
         setCertificates(searchResults)
       } else {
-        alert("Sizning ismingizga sertifikat topilmadi")
         setCertificates([])
       }
     } catch (error) {
       console.error('Error searching certificates:', error)
-      alert("Qidirishda xatolik yuz berdi")
+      setCertificates([])
     } finally {
       setLoading(false)
     }
   }
 
+  // Debounced search
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (searchValue) {
+        handleSearch(searchValue)
+      }
+    }, 300)
+
+    return () => clearTimeout(timer)
+  }, [searchValue, conference])
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-background to-muted/30">
-      <ConferenceHeader />
+      <ConferenceHeader
+        conferenceSlug={conferenceSlug || undefined}
+      />
 
       <div className="py-12">
         <div className="container mx-auto px-4">
@@ -76,14 +114,16 @@ export default function SertifikatPage() {
             <Award className="w-16 h-16 mx-auto mb-6 text-primary animate-bounce" />
             <h1 className="text-4xl md:text-5xl font-bold mb-4 text-balance">Sertifikat Olish</h1>
             <p className="text-xl text-muted-foreground max-w-2xl mx-auto text-balance">
-              Konferensiya ishtirokchilari o'z sertifikatlarini quyidagi forma orqali yuklab olishlari mumkin.
-              Sertifikatlar admin tomonidan yaratiladi.
+              {conference
+                ? `${conference.title_uz} konferensiyasi ishtirokchilari o'z sertifikatlarini quyidagi forma orqali yuklab olishlari mumkin.`
+                : "Konferensiya ishtirokchilari o'z sertifikatlarini quyidagi forma orqali yuklab olishlari mumkin."
+              }
             </p>
           </div>
 
           <div className="max-w-4xl mx-auto">
             <div className="space-y-8">
-              {/* Search existing certificates */}
+              {/* Search existing certificates with autocomplete */}
               <Card className="animate-slide-in-left">
                 <CardHeader>
                   <CardTitle className="flex items-center">
@@ -91,47 +131,63 @@ export default function SertifikatPage() {
                     Sertifikat Qidirish
                   </CardTitle>
                   <CardDescription>
-                    Oldindan yaratilgan sertifikatni topish uchun ismingiz bo'yicha qidiring
+                    Ismingizni yozishni boshlang va ro'yxatdan tanlang
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  <div>
-                    <Label htmlFor="participantName">Ishtirokchi ismi</Label>
-                    <div className="flex space-x-2">
-                      <Input
-                        id="participantName"
-                        value={participantName}
-                        onChange={(e) => setParticipantName(e.target.value)}
-                        placeholder="To'liq ismingizni kiriting"
-                        onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
+                  <div className="w-full relative">
+                    <Label htmlFor="certificate-search" className="mb-2 block">Ishtirokchi ismi</Label>
+                    <Command shouldFilter={false} className="rounded-lg border shadow-sm">
+                      <CommandInput
+                        placeholder="Ismingizni yozishni boshlang..."
+                        value={searchValue}
+                        onValueChange={(value) => {
+                          setSearchValue(value)
+                          setOpen(value.length >= 2)
+                        }}
+                        className="h-12"
                       />
-                      <Button 
-                        onClick={handleSearch} 
-                        disabled={loading}
-                        className="flex-shrink-0"
-                      >
-                        <Search className="w-4 h-4" />
-                      </Button>
-                    </div>
+                      {open && (
+                        <CommandGroup className="max-h-[300px] overflow-auto border-t">
+                          {loading ? (
+                            <div className="flex items-center justify-center py-6">
+                              <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary"></div>
+                            </div>
+                          ) : certificates.length === 0 ? (
+                            <div className="py-6 text-center text-sm text-muted-foreground">
+                              {searchValue.length < 2
+                                ? "Kamida 2 ta harf kiriting"
+                                : "Sertifikat topilmadi"}
+                            </div>
+                          ) : (
+                            certificates.map((cert) => (
+                              <CommandItem
+                                key={cert.value}
+                                value={cert.value.toString()}
+                                onSelect={() => handleCertificateSelect(cert.value.toString())}
+                                className="cursor-pointer"
+                              >
+                                <Check
+                                  className={cn(
+                                    "mr-2 h-4 w-4",
+                                    selectedCertificate === cert.value.toString() ? "opacity-100" : "opacity-0"
+                                  )}
+                                />
+                                <div className="flex flex-col flex-1">
+                                  <span className="font-medium">{cert.label}</span>
+                                  <span className="text-xs text-muted-foreground">
+                                    {cert.certificate_number}
+                                  </span>
+                                </div>
+                              </CommandItem>
+                            ))
+                          )}
+                        </CommandGroup>
+                      )}
+                    </Command>
+                    <p className="text-sm text-muted-foreground mt-2">                                                  
+                    </p>
                   </div>
-
-                  {certificates.length > 0 && (
-                    <div>
-                      <Label htmlFor="certificate">Sertifikat tanlang</Label>
-                      <Select onValueChange={handleCertificateSelect} value={selectedCertificate || undefined}>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Sertifikatni tanlang" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {certificates.map((cert) => (
-                            <SelectItem key={cert.id} value={cert.value.toString()}>
-                              {cert.label}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  )}
                 </CardContent>
               </Card>
 
@@ -160,12 +216,12 @@ export default function SertifikatPage() {
                           </span>
                         </div>
                       </div>
-                      
+
                       <div className="text-center">
                         <p className="text-sm text-muted-foreground mb-4">
                           Sertifikat raqami: <span className="font-mono">{certificateData.certificate_number}</span>
                         </p>
-                        
+
                         {certificateData.certificate_file && (
                           <a
                             href={certificateData.certificate_file}

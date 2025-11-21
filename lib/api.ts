@@ -225,6 +225,26 @@ export const articleApi = {
   // Get article by ID
   getArticle: async (id: string) => {
     return apiRequest(`/articles/${id}/`)
+  },
+  
+  // Submit new article
+  submitArticle: async (articleData: FormData) => {
+    const endpoint = '/articles/'
+    
+    const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+      method: 'POST',
+      body: articleData,
+      headers: {
+        // Note: Don't set Content-Type when sending FormData
+      }
+    })
+    
+    if (!response.ok) {
+      const errorText = await response.text()
+      throw new Error(`API request failed: ${response.status} ${response.statusText} - ${errorText}`)
+    }
+    
+    return await response.json()
   }
 }
 
@@ -370,6 +390,8 @@ export interface ConferenceMaterial {
   is_public: boolean
   order: number
   uploaded_at: string
+  download_link?: string
+  download_url?: string
 }
 
 export interface Partner {

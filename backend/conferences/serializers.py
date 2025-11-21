@@ -181,7 +181,8 @@ class ArticleSerializer(serializers.ModelSerializer):
         fields = [
             'id', 'title', 'title_uz', 'authors', 'authors_uz',
             'abstract', 'abstract_uz', 'keywords', 'keywords_uz',
-            'doi_link', 'pages', 'file', 'order', 'created_at'
+            'doi_link', 'pages', 'file', 'order', 'created_at',
+            'user_first_name', 'user_last_name', 'user_email', 'user_phone', 'conference'
         ]
 
 

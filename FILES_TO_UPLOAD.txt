@@ -1,0 +1,60 @@
+FILES TO UPLOAD TO SERVER
+=========================
+
+NEW BACKEND SCRIPTS (11 files):
+-------------------------------
+backend/bulk_add_certificates.py
+backend/import_existing_certificates.py
+backend/create_csv_from_names.py
+backend/test_bulk_certificates.py
+backend/test_name_extraction.py
+backend/generate_certificates.bat
+backend/import_certificates.bat
+backend/certificates_template.csv
+backend/BULK_CERTIFICATES_README.md
+backend/USAGE_EXAMPLES.md
+backend/SYSTEM_FLOW.md
+
+NEW DOCUMENTATION (8 files):
+----------------------------
+START_HERE.md
+CERTIFICATES_COMPLETE_GUIDE.md
+IMPORT_EXISTING_CERTIFICATES_GUIDE.md
+CERTIFICATE_BULK_UPLOAD_GUIDE.md
+QUICK_START_CERTIFICATES.md
+CERTIFICATE_SYSTEM_SUMMARY.md
+CERTIFICATE_CHECKLIST.md
+DEPLOYMENT_GUIDE.md
+FILES_TO_UPLOAD.txt (this file)
+
+CERTIFICATE FILES (400+ files):
+-------------------------------
+certficate/certificate-*.png (all PNG files in this folder)
+
+EXISTING FILES (NO CHANGES):
+----------------------------
+These files already exist on server and don't need updating:
+- backend/manage.py
+- backend/requirements.txt
+- backend/conferences/models.py
+- backend/conferences/views.py
+- backend/conferences/admin.py
+- backend/conferences/serializers.py
+- app/sertifikat/page.tsx
+- lib/api.ts
+
+COMMANDS TO RUN ON SERVER:
+--------------------------
+cd /path/to/conference/backend
+python manage.py migrate
+python import_existing_certificates.py
+python manage.py collectstatic --noinput
+sudo systemctl restart your-django-app
+
+VERIFICATION:
+-------------
+1. Django Admin: https://your-domain.com/admin/conferences/certificate/
+2. Frontend: https://your-domain.com/sertifikat
+3. Check files: ls backend/media/certificates/generated/
+
+TOTAL NEW FILES: 19 scripts/docs + 400+ certificate images
